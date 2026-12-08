@@ -32,7 +32,7 @@
 html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--pink);
+  background: #e8f5ff;
   color: var(--ink);
   font: 15px/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -239,10 +239,20 @@ button { -webkit-tap-highlight-color: transparent; }
 .cat-tile .sub { font-size: 13px; opacity: 0.8; }
 .cat-tile .arrow { position: absolute; right: 14px; top: 14px; transition: transform 0.25s var(--ease); }
 .cat-tile:hover .arrow { transform: translateX(3px); }
-.cat-tile.t0 { background: var(--red); color: var(--paper); }
-.cat-tile.t1 { background: var(--gold); color: var(--ink); }
-.cat-tile.t2 { background: var(--cream); color: var(--ink); }
+.cat-tile.t0 {
+  background: #ed102e;
+  color: #ffffff;
+}
 
+.cat-tile.t1 {
+  background: #075b35;
+  color: #ffffff;
+}
+
+.cat-tile.t2 {
+  background: #ed102e;
+  color: #ffffff;
+}
 /* ---------- product cards ---------- */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .card {
