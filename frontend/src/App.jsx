@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+
+import { useEffect, useRef, useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { CatalogProvider } from './catalog.jsx'
 import SiteLayout from './components/SiteLayout.jsx'
@@ -12,21 +13,75 @@ import AdminProductForm from './admin/AdminProductForm.jsx'
 import AdminCategories from './admin/AdminCategories.jsx'
 import AdminBanners from './admin/AdminBanners.jsx'
 
-// Scrolls to #hash targets on every navigation that has one, and to the top only
-// when the page itself changes (filter updates on the same page keep the position).
+function AnnouncementPopup() {
+  const { pathname } = useLocation()
+  const [isOpen, setIsOpen] = useState(() => {
+    return !sessionStorage.getItem('announcement-popup-closed')
+  })
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') closePopup()
+    }
+
+    document.addEventListener('keydown', handleEscape)
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.removeEventListener('keydown', handleEscape)
+      document.body.style.overflow = ''
+    }
+  }, [isOpen])
+
+  function closePopup() {
+    sessionStorage.setItem('announcement-popup-closed', 'true')
+    setIsOpen(false)
+  }
+
+  if (!isOpen || pathname.startsWith('/admin')) return null
+
+  return (
+    <div className="announcement-overlay" onClick={closePopup}>
+      <div
+        className="announcement-popup"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          className="announcement-close"
+          onClick={closePopup}
+          aria-label="დახურვა"
+        >
+          ×
+        </button>
+        <img
+          src="/ამოვარდეს.png"
+          alt="მნიშვნელოვანი განცხადება"
+          className="announcement-image"
+        />
+      </div>
+    </div>
+  )
+}
+
+// Scrolls to #hash targets on every navigation that has one.
 function ScrollManager() {
   const { pathname, hash, key } = useLocation()
   const lastPath = useRef(pathname)
+
   useEffect(() => {
     if (hash) {
-      // Wait a frame so the target section exists after route changes.
       const id = decodeURIComponent(hash.slice(1))
-      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }))
+      requestAnimationFrame(() =>
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+      )
     } else if (lastPath.current !== pathname) {
       window.scrollTo(0, 0)
     }
     lastPath.current = pathname
   }, [pathname, hash, key])
+
   return null
 }
 
@@ -34,6 +89,7 @@ export default function App() {
   return (
     <>
       <ScrollManager />
+      <AnnouncementPopup />
       <Routes>
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminLayout />}>
@@ -52,3 +108,4 @@ export default function App() {
     </>
   )
 }
+
